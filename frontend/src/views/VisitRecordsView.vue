@@ -29,9 +29,9 @@
           <tbody>
             <tr v-for="item in visits" :key="item.id">
               <td>{{ item.appointment.resident.name }}</td>
-              <td>{{ formatTime(item.appointment.resident.last_visit_time) || '暂无' }}</td>
+              <td>{{ formatLastVisit(item.appointment.resident.last_visit_time) }}</td>
               <td>
-                <span :class="['badge', item.appointment.resident.pending_appointments_count > 0 ? 'pending' : '']">
+                <span :class="getPendingBadgeClass(item.appointment.resident.pending_appointments_count)">
                   {{ formatPendingCount(item.appointment.resident.pending_appointments_count) }}
                 </span>
               </td>
@@ -56,6 +56,7 @@ import PageHeader from '../components/PageHeader.vue'
 import VisitRecordForm from '../components/VisitRecordForm.vue'
 import { appointmentsApi } from '../services/appointments'
 import { visitsApi } from '../services/visits'
+import { formatLastVisit, formatPendingCount, formatTime, getPendingBadgeClass } from '../utils/format'
 
 const visits = ref([])
 const appointments = ref([])
@@ -87,13 +88,5 @@ async function saveVisit() {
   Object.assign(form, initialForm)
   message.value = '探视记录已登记'
   await Promise.all([loadAppointments(), loadVisits()])
-}
-
-function formatTime(value) {
-  return value ? new Date(value).toLocaleString('zh-CN') : ''
-}
-
-function formatPendingCount(count) {
-  return count > 0 ? count : '无'
 }
 </script>

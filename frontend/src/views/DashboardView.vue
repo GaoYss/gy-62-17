@@ -35,8 +35,8 @@
               <strong>{{ item.resident.name }}</strong>
               <span>{{ item.family_name }} · {{ item.relationship }}</span>
               <span class="meta">
-                最近探视: {{ formatTime(item.resident.last_visit_time) || '暂无' }}
-                <span :class="['badge', item.resident.pending_appointments_count > 0 ? 'pending' : '']" style="margin-left: 8px;">
+                最近探视: {{ formatLastVisit(item.resident.last_visit_time) }}
+                <span :class="getPendingBadgeClass(item.resident.pending_appointments_count)" style="margin-left: 8px;">
                   未完成: {{ formatPendingCount(item.resident.pending_appointments_count) }}
                 </span>
               </span>
@@ -70,6 +70,7 @@ import PageHeader from '../components/PageHeader.vue'
 import { appointmentsApi } from '../services/appointments'
 import { notificationsApi } from '../services/notifications'
 import { residentsApi } from '../services/residents'
+import { formatLastVisit, formatPendingCount, formatTime, getPendingBadgeClass } from '../utils/format'
 
 const residents = ref([])
 const appointments = ref([])
@@ -89,14 +90,6 @@ onMounted(async () => {
   appointments.value = appointmentData.results
   notifications.value = notificationData.results
 })
-
-function formatTime(value) {
-  return value ? new Date(value).toLocaleString('zh-CN') : ''
-}
-
-function formatPendingCount(count) {
-  return count > 0 ? count : '无'
-}
 </script>
 
 <style scoped>

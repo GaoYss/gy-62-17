@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 from backend.common.http import error, list_response, ok, parse_json
 
 from .models import Resident
-from .services import create_resident, get_resident_detail, list_residents, serialize_resident, update_resident
+from .services import create_resident, get_resident_detail, list_residents, update_resident
 
 
 @csrf_exempt
@@ -20,7 +20,8 @@ def residents_collection(request):
         resident = create_resident(parse_json(request))
         resident.full_clean()
         resident.save()
-        return ok(serialize_resident(resident), status=201)
+        resident.refresh_from_db()
+        return ok(get_resident_detail(resident), status=201)
     except (ValidationError, IntegrityError, TypeError, ValueError) as exc:
         return error(str(exc))
 
@@ -41,6 +42,7 @@ def resident_detail(request, pk):
         resident = update_resident(resident, parse_json(request))
         resident.full_clean()
         resident.save()
-        return ok(serialize_resident(resident))
+        resident.refresh_from_db()
+        return ok(get_resident_detail(resident))
     except (ValidationError, IntegrityError, TypeError, ValueError) as exc:
         return error(str(exc))

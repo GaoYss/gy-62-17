@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 from backend.common.http import error, list_response, ok, parse_json
 
 from .models import VisitRecord
-from .services import create_visit, get_visit_detail, list_visits, serialize_visit, update_visit
+from .services import create_visit, get_visit_detail, list_visits, update_visit
 
 
 @csrf_exempt
@@ -22,7 +22,8 @@ def visits_collection(request):
         record.save()
         record.appointment.status = "completed"
         record.appointment.save(update_fields=["status", "updated_at"])
-        return ok(serialize_visit(record), status=201)
+        record.refresh_from_db()
+        return ok(get_visit_detail(record), status=201)
     except (ObjectDoesNotExist, ValidationError, IntegrityError, KeyError, TypeError, ValueError) as exc:
         return error(str(exc))
 

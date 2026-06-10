@@ -31,9 +31,9 @@
               <td>{{ item.room_number }}</td>
               <td>{{ item.age }}</td>
               <td>{{ careText[item.care_level] }}</td>
-              <td>{{ formatTime(item.last_visit_time) || '暂无' }}</td>
+              <td>{{ formatLastVisit(item.last_visit_time) }}</td>
               <td>
-                <span :class="['badge', item.pending_appointments_count > 0 ? 'pending' : '']">
+                <span :class="getPendingBadgeClass(item.pending_appointments_count)">
                   {{ formatPendingCount(item.pending_appointments_count) }}
                 </span>
               </td>
@@ -53,6 +53,7 @@ import EmptyState from '../components/EmptyState.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ResidentForm from '../components/ResidentForm.vue'
 import { residentsApi } from '../services/residents'
+import { formatLastVisit, formatPendingCount, getPendingBadgeClass } from '../utils/format'
 
 const residents = ref([])
 const message = ref('')
@@ -80,13 +81,5 @@ async function saveResident() {
   Object.assign(form, initialForm)
   message.value = '老人信息已保存'
   await loadResidents()
-}
-
-function formatTime(value) {
-  return value ? new Date(value).toLocaleString('zh-CN') : ''
-}
-
-function formatPendingCount(count) {
-  return count > 0 ? count : '无'
 }
 </script>

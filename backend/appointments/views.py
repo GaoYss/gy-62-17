@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 from backend.common.http import error, list_response, ok, parse_json
 
 from .models import Appointment
-from .services import create_appointment, get_appointment_detail, list_appointments, serialize_appointment, update_appointment
+from .services import create_appointment, get_appointment_detail, list_appointments, update_appointment
 
 
 @csrf_exempt
@@ -20,7 +20,8 @@ def appointments_collection(request):
         appointment = create_appointment(parse_json(request))
         appointment.full_clean()
         appointment.save()
-        return ok(serialize_appointment(appointment), status=201)
+        appointment.refresh_from_db()
+        return ok(get_appointment_detail(appointment), status=201)
     except (ObjectDoesNotExist, ValidationError, IntegrityError, KeyError, TypeError, ValueError) as exc:
         return error(str(exc))
 
