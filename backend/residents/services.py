@@ -1,3 +1,8 @@
+from django.db.models import Max, Count
+
+from backend.appointments.models import Appointment
+from backend.visits.models import VisitRecord
+
 from .models import Resident
 
 
@@ -16,8 +21,8 @@ FIELDS = [
 ]
 
 
-def serialize_resident(resident):
-    return {
+def serialize_resident(resident, last_visit_time=None, pending_appointments_count=0):
+    data = {
         "id": resident.id,
         "name": resident.name,
         "gender": resident.gender,
@@ -29,11 +34,40 @@ def serialize_resident(resident):
         "medical_notes": resident.medical_notes,
         "created_at": resident.created_at.isoformat(),
         "updated_at": resident.updated_at.isoformat(),
+        "last_visit_time": last_visit_time.isoformat() if last_visit_time else None,
+        "pending_appointments_count": pending_appointments_count,
     }
+    return data
 
 
 def list_residents():
-    return [serialize_resident(item) for item in Resident.objects.all()]
+    residents = list(Resident.objects.all())
+    resident_ids = [r.id for r in residents]
+
+    last_visits = dict(
+        VisitRecord.objects.filter(appointment__resident_id__in=resident_ids)
+        .values("appointment__resident_id")
+        .annotate(last_time=Max("check_in_time"))
+        .values_list("appointment__resident_id", "last_time")
+    )
+
+    pending_counts = dict(
+        Appointment.objects.filter(resident_id__in=resident_ids, status__in=["pending", "approved"])
+        .values("resident_id")
+        .annotate(count=Count("id"))
+        .values_list("resident_id", "count")
+    )
+
+    result = []
+    for resident in residents:
+        result.append(
+            serialize_resident(
+                resident,
+                last_visit_time=last_visits.get(resident.id),
+                pending_appointments_count=pending_counts.get(resident.id, 0),
+            )
+        )
+    return result
 
 
 def create_resident(payload):
@@ -42,6 +76,25 @@ def create_resident(payload):
     data.pop("created_at", None)
     data.pop("updated_at", None)
     return Resident(**data)
+
+
+def get_resident_detail(resident):
+    last_visit = (
+        VisitRecord.objects.filter(appointment__resident_id=resident.id)
+        .order_by("-check_in_time")
+        .first()
+    )
+    last_visit_time = last_visit.check_in_time if last_visit else None
+
+    pending_count = Appointment.objects.filter(
+        resident_id=resident.id, status__in=["pending", "approved"]
+    ).count()
+
+    return serialize_resident(
+        resident,
+        last_visit_time=last_visit_time,
+        pending_appointments_count=pending_count,
+    )
 
 
 def update_resident(resident, payload):

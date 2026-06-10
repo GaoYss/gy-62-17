@@ -19,6 +19,8 @@
               <th>房间</th>
               <th>年龄</th>
               <th>护理等级</th>
+              <th>最近探视时间</th>
+              <th>未完成预约</th>
               <th>紧急联系人</th>
               <th>健康备注</th>
             </tr>
@@ -29,6 +31,12 @@
               <td>{{ item.room_number }}</td>
               <td>{{ item.age }}</td>
               <td>{{ careText[item.care_level] }}</td>
+              <td>{{ formatTime(item.last_visit_time) || '暂无' }}</td>
+              <td>
+                <span :class="['badge', item.pending_appointments_count > 0 ? 'pending' : '']">
+                  {{ item.pending_appointments_count }}
+                </span>
+              </td>
               <td>{{ item.emergency_contact }} · {{ item.emergency_phone }}</td>
               <td>{{ item.medical_notes || '无' }}</td>
             </tr>
@@ -72,5 +80,9 @@ async function saveResident() {
   Object.assign(form, initialForm)
   message.value = '老人信息已保存'
   await loadResidents()
+}
+
+function formatTime(value) {
+  return value ? new Date(value).toLocaleString('zh-CN') : ''
 }
 </script>
