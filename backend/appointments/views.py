@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 from backend.common.http import error, list_response, ok, parse_json
 
 from .models import Appointment
-from .services import create_appointment, list_appointments, serialize_appointment, update_appointment
+from .services import create_appointment, get_appointment_detail, list_appointments, serialize_appointment, update_appointment
 
 
 @csrf_exempt
@@ -31,7 +31,7 @@ def appointment_detail(request, pk):
     appointment = get_object_or_404(Appointment.objects.select_related("resident"), pk=pk)
 
     if request.method == "GET":
-        return ok(serialize_appointment(appointment))
+        return ok(get_appointment_detail(appointment))
 
     if request.method == "DELETE":
         appointment.delete()
@@ -41,6 +41,6 @@ def appointment_detail(request, pk):
         appointment = update_appointment(appointment, parse_json(request))
         appointment.full_clean()
         appointment.save()
-        return ok(serialize_appointment(appointment))
+        return ok(get_appointment_detail(appointment))
     except (ObjectDoesNotExist, ValidationError, IntegrityError, TypeError, ValueError) as exc:
         return error(str(exc))

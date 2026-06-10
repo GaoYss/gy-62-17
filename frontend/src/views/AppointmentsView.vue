@@ -16,6 +16,8 @@
           <thead>
             <tr>
               <th>老人</th>
+              <th>最近探视</th>
+              <th>未完成预约</th>
               <th>家属</th>
               <th>探视时间</th>
               <th>人数</th>
@@ -26,6 +28,12 @@
           <tbody>
             <tr v-for="item in appointments" :key="item.id">
               <td>{{ item.resident.name }} · {{ item.resident.room_number }}</td>
+              <td>{{ formatTime(item.resident.last_visit_time) || '暂无' }}</td>
+              <td>
+                <span :class="['badge', item.resident.pending_appointments_count > 0 ? 'pending' : '']">
+                  {{ formatPendingCount(item.resident.pending_appointments_count) }}
+                </span>
+              </td>
               <td>{{ item.family_name }} · {{ item.family_phone }}</td>
               <td>{{ formatTime(item.visit_time) }}</td>
               <td>{{ item.visitor_count }}</td>
@@ -84,5 +92,9 @@ async function saveAppointment() {
 
 function formatTime(value) {
   return value ? new Date(value).toLocaleString('zh-CN') : ''
+}
+
+function formatPendingCount(count) {
+  return count > 0 ? count : '无'
 }
 </script>

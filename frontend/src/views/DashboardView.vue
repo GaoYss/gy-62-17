@@ -34,6 +34,12 @@
             <div>
               <strong>{{ item.resident.name }}</strong>
               <span>{{ item.family_name }} · {{ item.relationship }}</span>
+              <span class="meta">
+                最近探视: {{ formatTime(item.resident.last_visit_time) || '暂无' }}
+                <span :class="['badge', item.resident.pending_appointments_count > 0 ? 'pending' : '']" style="margin-left: 8px;">
+                  未完成: {{ formatPendingCount(item.resident.pending_appointments_count) }}
+                </span>
+              </span>
             </div>
             <em>{{ formatTime(item.visit_time) }}</em>
           </li>
@@ -87,4 +93,17 @@ onMounted(async () => {
 function formatTime(value) {
   return value ? new Date(value).toLocaleString('zh-CN') : ''
 }
+
+function formatPendingCount(count) {
+  return count > 0 ? count : '无'
+}
 </script>
+
+<style scoped>
+.meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #65717e;
+}
+</style>

@@ -34,7 +34,7 @@
               <td>{{ formatTime(item.last_visit_time) || '暂无' }}</td>
               <td>
                 <span :class="['badge', item.pending_appointments_count > 0 ? 'pending' : '']">
-                  {{ item.pending_appointments_count }}
+                  {{ formatPendingCount(item.pending_appointments_count) }}
                 </span>
               </td>
               <td>{{ item.emergency_contact }} · {{ item.emergency_phone }}</td>
@@ -84,5 +84,9 @@ async function saveResident() {
 
 function formatTime(value) {
   return value ? new Date(value).toLocaleString('zh-CN') : ''
+}
+
+function formatPendingCount(count) {
+  return count > 0 ? count : '无'
 }
 </script>

@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 from backend.common.http import error, list_response, ok, parse_json
 
 from .models import VisitRecord
-from .services import create_visit, list_visits, serialize_visit, update_visit
+from .services import create_visit, get_visit_detail, list_visits, serialize_visit, update_visit
 
 
 @csrf_exempt
@@ -33,7 +33,7 @@ def visit_detail(request, pk):
     record = get_object_or_404(VisitRecord.objects.select_related("appointment", "appointment__resident"), pk=pk)
 
     if request.method == "GET":
-        return ok(serialize_visit(record))
+        return ok(get_visit_detail(record))
 
     if request.method == "DELETE":
         record.delete()
@@ -43,6 +43,6 @@ def visit_detail(request, pk):
         record = update_visit(record, parse_json(request))
         record.full_clean()
         record.save()
-        return ok(serialize_visit(record))
+        return ok(get_visit_detail(record))
     except (ObjectDoesNotExist, ValidationError, IntegrityError, TypeError, ValueError) as exc:
         return error(str(exc))
